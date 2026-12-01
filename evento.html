@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detalhes do Evento — Polo Ticket</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">🎟️ Polo <span>Ticket</span></a>
+      <nav class="nav-links">
+        <a href="index.html">Explorar Eventos</a>
+        <a href="ingresso.html">Meus Ingressos</a>
+        <a href="produtor.html" class="btn btn-outline btn-sm">Criar Evento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="event-hero">
+      <div class="container event-hero-grid">
+        <img id="evCover" class="event-hero-img" src="" alt="Capa do Evento" />
+        <div class="event-hero-info">
+          <span id="evCat" class="hero-tag">Categoria</span>
+          <h1 id="evTitle">Carregando evento...</h1>
+          <div class="event-meta">
+            <span id="evDate">📅 Data</span>
+            <span id="evLocation">📍 Local e Cidade</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container checkout-layout">
+      <!-- Seleção de Lotes -->
+      <div class="box-card">
+        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 16px;">1. Escolha seus Ingressos</h2>
+        <div id="lotesContainer"></div>
+      </div>
+
+      <!-- Dados do Comprador e Resumo -->
+      <div class="box-card">
+        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 16px;">2. Finalizar Pedido</h2>
+        <form id="checkoutForm">
+          <div class="form-field">
+            <label for="buyerName">Nome Completo (sairá no ingresso)</label>
+            <input type="text" id="buyerName" placeholder="Ex: João da Silva" required />
+          </div>
+          <div class="form-field">
+            <label for="buyerEmail">E-mail para receber o QR Code</label>
+            <input type="email" id="buyerEmail" placeholder="joao@email.com" required />
+          </div>
+          <div class="form-field">
+            <label for="buyerCpf">CPF (para validação na portaria)</label>
+            <input type="text" id="buyerCpf" placeholder="000.000.000-00" required />
+          </div>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong id="subtotalVal">R$ 0,00</strong>
+          </div>
+          <div class="summary-row">
+            <span>Taxa de Conveniência (10%)</span>
+            <strong id="feeVal">R$ 0,00</strong>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total</span>
+            <span id="totalVal">R$ 0,00</span>
+          </div>
+
+          <button type="submit" id="btnBuy" class="btn btn-success btn-lg" style="margin-top: 14px;" disabled>
+            Gerar Ingresso com QR Code
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p style="color:#fff; font-weight:800; font-size:16px; margin-bottom:6px;">🎟️ Polo Ticket</p>
+      <p>© 2026 Polo Ticket — Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/evento.js"></script>
+</body>
+</html>
