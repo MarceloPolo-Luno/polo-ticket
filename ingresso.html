@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meus Ingressos — Polo Ticket</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://jsdelivr.net"></script>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-content">
+      <a href="index.html" class="logo">🎟️ Polo <span>Ticket</span></a>
+      <nav class="nav-links">
+        <a href="index.html">Explorar Eventos</a>
+        <a href="ingresso.html">Meus Ingressos</a>
+        <a href="produtor.html" class="btn btn-outline btn-sm">Criar Evento</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="padding: 40px 20px 50px;">
+      <div class="container">
+        <span class="hero-tag">📱 Carteira Digital</span>
+        <h1 style="font-size: 32px;">Meus Ingressos</h1>
+        <p>Apresente o QR Code abaixo na entrada do evento para fazer o check-in.</p>
+      </div>
+    </section>
+
+    <div class="tickets-wrapper" id="ticketsList"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p style="color:#fff; font-weight:800; font-size:16px; margin-bottom:6px;">🎟️ Polo Ticket</p>
+      <p>© 2026 Polo Ticket — Todos os direitos reservados.</p>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/ingresso.js"></script>
+</body>
+</html>
