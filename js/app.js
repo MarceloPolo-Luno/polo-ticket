@@ -2,21 +2,13 @@ let categoriaAtual = "todos";
 let listaEventos = [];
 
 async function carregarEventos() {
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from("eventos")
-      .select("*, lotes(*)")
-      .order("created_at", { ascending: false });
-
-    if (!error && data && data.length > 0) {
-      listaEventos = data;
-      renderEventos();
-      return;
-    }
+  try {
+    const dadosBanco = await supabaseApi.listarEventos();
+    listaEventos = [...dadosBanco, ...EVENTOS_DEMO];
+  } catch (err) {
+    console.warn("Usando eventos demo:", err);
+    listaEventos = [...EVENTOS_DEMO];
   }
-
-  const locais = JSON.parse(localStorage.getItem("poloticket_eventos") || "[]");
-  listaEventos = [...locais, ...EVENTOS_DEMO];
   renderEventos();
 }
 

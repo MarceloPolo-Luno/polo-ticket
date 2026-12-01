@@ -1,16 +1,11 @@
 async function carregarIngressos() {
   const container = document.getElementById("ticketsList");
-  let ingressos = JSON.parse(localStorage.getItem("poloticket_ingressos") || "[]");
+  let ingressos = [];
 
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from("ingressos")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (!error && data && data.length > 0) {
-      ingressos = data;
-    }
+  try {
+    ingressos = await supabaseApi.listarIngressos();
+  } catch (err) {
+    console.error("Erro ao buscar ingressos:", err);
   }
 
   if (ingressos.length === 0) {

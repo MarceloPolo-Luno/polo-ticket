@@ -1,24 +1,21 @@
 let eventoAtual = null;
 let quantidades = {};
+const TAXA_PERCENTUAL = 0.08;
 
 function formatBRL(val) {
   return Number(val).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
 async function buscarEventoPorId(id) {
-  if (supabaseClient) {
-    const { data, error } = await supabaseClient
-      .from("eventos")
-      .select("*, lotes(*)")
-      .eq("id", id)
-      .single();
-
-    if (!error && data) return data;
+  if (id && !id.startsWith("evt-")) {
+    try {
+      const ev = await supabaseApi.buscarEvento(id);
+      if (ev) return ev;
+    } catch (err) {
+      console.error(err);
+    }
   }
-
-  const locais = JSON.parse(localStorage.getItem("poloticket_eventos") || "[]");
-  const todos = [...locais, ...EVENTOS_DEMO];
-  return todos.find(e => e.id === id) || todos;
+  return EVENTOS_DEMO.find(e => e.id === id) || EVENTOS_DEMO[0];
 }
 
 function atualizarTotais() {
@@ -31,7 +28,7 @@ function atualizarTotais() {
     totalQtd += qtd;
   });
 
-  const taxa = subtotal * 0.10;
+  const taxa = subtotal * TAXA_PERCENTUAL;
   const total = subtotal + taxa;
 
   document.getElementById("subtotalVal").textContent = formatBRL(subtotal);
@@ -60,7 +57,7 @@ function renderDetalhes() {
     <div class="lote-item">
       <div>
         <div class="lote-name">${lote.nome}</div>
-        <div class="lote-price">${formatBRL(lote.preco)}</div>
+        <div class="lote-price">${formatBRL(lote.preco)} <small style="color:#64748b; font-weight:500;">(+ 8% taxa)</small></div>
         <div class="lote-stock">${lote.disponivel} disponíveis</div>
       </div>
       <div class="qty-control">
@@ -74,27 +71,34 @@ function renderDetalhes() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   const params = new URLSearchParams(window.location.search);
-  const eventId = params.get("id");
-
-  eventoAtual = await buscarEventoPorId(eventId);
+  eventoAtual = await buscarEventoPorId(params.get("id"));
   renderDetalhes();
 
   document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const btn = document.getElementById("btnBuy");
+    btn.disabled = true;
+    btn.textContent = "Gerando QR Code...";
 
     const comprador = document.getElementById("buyerName").value.trim();
     const email = document.getElementById("buyerEmail").value.trim();
     const cpf = document.getElementById("buyerCpf").value.trim();
 
     const novosIngressos = [];
+    const isEventoBanco = !String(eventoAtual.id).startsWith("evt-");
 
     eventoAtual.lotes.forEach(lote => {
       const qtd = quantidades[lote.id] || 0;
+      const valorIngresso = Number(lote.preco);
+      const taxaItem = Number((valorIngresso * TAXA_PERCENTUAL).toFixed(2));
+      const totalItem = Number((valorIngresso + taxaItem).toFixed(2));
+
       for (let i = 0; i < qtd; i++) {
         const codigo = "PT-" + Math.random().toString(36).substring(2, 8).toUpperCase();
         novosIngressos.push({
           codigo,
-          evento_id: eventoAtual.id,
+          evento_id: isEventoBanco ? eventoAtual.id : null,
+          lote_id: isEventoBanco ? lote.id : null,
           evento_titulo: eventoAtual.titulo,
           evento_data: eventoAtual.data_texto,
           evento_local: `${eventoAtual.local} — ${eventoAtual.cidade}/${eventoAtual.estado}`,
@@ -102,19 +106,21 @@ document.addEventListener("DOMContentLoaded", async () => {
           comprador,
           email,
           cpf,
-          status: "valido",
-          comprado_em: new Date().toISOString()
+          valor_ingresso: valorIngresso,
+          taxa_plataforma: taxaItem,
+          valor_total: totalItem,
+          status: "valido"
         });
       }
     });
 
-    if (supabaseClient) {
-      await supabaseClient.from("ingressos").insert(novosIngressos);
+    try {
+      await supabaseApi.salvarIngressos(novosIngressos);
+      window.location.href = `ingresso.html?code=${novosIngressos[0].codigo}`;
+    } catch (err) {
+      alert("Erro ao salvar ingresso: " + err.message);
+      btn.disabled = false;
+      btn.textContent = "Gerar Ingresso com QR Code";
     }
-
-    const salvos = JSON.parse(localStorage.getItem("poloticket_ingressos") || "[]");
-    localStorage.setItem("poloticket_ingressos", JSON.stringify([...novosIngressos, ...salvos]));
-
-    window.location.href = `ingresso.html?code=${novosIngressos.codigo}`;
   });
 });

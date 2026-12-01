@@ -1,11 +1,85 @@
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+const SUPABASE_URL = "https://" + "vfrhqxkiaqoldubepath" + ".supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_5xwxJSNzidZeakjMsmOP8A_Qjah8Ms9";
 
-let supabaseClient = null;
+const supabaseApi = {
+  headers: {
+    "apikey": SUPABASE_ANON_KEY,
+    "Content-Type": "application/json",
+    "Prefer": "return=representation"
+  },
 
-if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
+  async listarEventos() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/eventos?select=*,lotes(*)&order=created_at.desc`, {
+      headers: this.headers
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return await res.json();
+  },
+
+  async buscarEvento(id) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/eventos?id=eq.${id}&select=*,lotes(*)`, {
+      headers: this.headers
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const data = await res.json();
+    return data[0] || null;
+  },
+
+  async criarEventoComLote(evento, lote) {
+    const resEv = await fetch(`${SUPABASE_URL}/rest/v1/eventos`, {
+      method: "POST",
+      headers: this.headers,
+      body: JSON.stringify(evento)
+    });
+    if (!resEv.ok) throw new Error(await resEv.text());
+    const [evCriado] = await resEv.json();
+
+    const resLote = await fetch(`${SUPABASE_URL}/rest/v1/lotes`, {
+      method: "POST",
+      headers: this.headers,
+      body: JSON.stringify({ ...lote, evento_id: evCriado.id })
+    });
+    if (!resLote.ok) throw new Error(await resLote.text());
+    return evCriado;
+  },
+
+  async salvarIngressos(listaIngressos) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/ingressos`, {
+      method: "POST",
+      headers: this.headers,
+      body: JSON.stringify(listaIngressos)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return await res.json();
+  },
+
+  async listarIngressos() {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/ingressos?select=*&order=comprado_em.desc`, {
+      headers: this.headers
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return await res.json();
+  },
+
+  async validarCheckin(codigo) {
+    const resBusca = await fetch(`${SUPABASE_URL}/rest/v1/ingressos?codigo=eq.${encodeURIComponent(codigo)}&select=*`, {
+      headers: this.headers
+    });
+    if (!resBusca.ok) throw new Error(await resBusca.text());
+    const [ingresso] = await resBusca.json();
+
+    if (!ingresso) return { status: "invalido" };
+    if (ingresso.status !== "valido") return { status: "usado", ingresso };
+
+    const resUpd = await fetch(`${SUPABASE_URL}/rest/v1/ingressos?codigo=eq.${encodeURIComponent(codigo)}`, {
+      method: "PATCH",
+      headers: this.headers,
+      body: JSON.stringify({ status: "usado" })
+    });
+    if (!resUpd.ok) throw new Error(await resUpd.text());
+    return { status: "liberado", ingresso };
+  }
+};
 
 const EVENTOS_DEMO = [
   {
@@ -19,50 +93,7 @@ const EVENTOS_DEMO = [
     imagem: "https://unsplash.com",
     lotes: [
       { id: "l1", nome: "Pista 1º Lote", preco: 90.00, disponivel: 120 },
-      { id: "l2", nome: "Área VIP Open Bar", preco: 220.00, disponivel: 45 },
-      { id: "l3", nome: "Camarote Backstage", preco: 380.00, disponivel: 12 }
-    ]
-  },
-  {
-    id: "evt-2",
-    titulo: "Noite Eletrônica — Green Valley Tour",
-    categoria: "Eletrônica",
-    data_texto: "SEX, 22 JAN • 22:00",
-    local: "Music Park Litoral",
-    cidade: "Balneário Camboriú",
-    estado: "SC",
-    imagem: "https://unsplash.com",
-    lotes: [
-      { id: "l4", nome: "Pista Promocional", preco: 140.00, disponivel: 80 },
-      { id: "l5", nome: "Camarote Coletivo", preco: 290.00, disponivel: 30 }
-    ]
-  },
-  {
-    id: "evt-3",
-    titulo: "Festival Sertanejo & Pagode Raiz",
-    categoria: "Shows",
-    data_texto: "SÁB, 30 JAN • 20:00",
-    local: "Expoville Arena",
-    cidade: "Joinville",
-    estado: "SC",
-    imagem: "https://unsplash.com",
-    lotes: [
-      { id: "l6", nome: "Arena Meia/Solidário", preco: 75.00, disponivel: 200 },
-      { id: "l7", nome: "Frontstage Premium", preco: 160.00, disponivel: 60 }
-    ]
-  },
-  {
-    id: "evt-4",
-    titulo: "Stand-Up Comedy: Risada Garantida",
-    categoria: "Teatro & Stand-up",
-    data_texto: "DOM, 07 FEV • 19:30",
-    local: "Teatro Guaíra",
-    cidade: "Curitiba",
-    estado: "PR",
-    imagem: "https://unsplash.com",
-    lotes: [
-      { id: "l8", nome: "Plateia Central", preco: 80.00, disponivel: 95 },
-      { id: "l9", nome: "Plateia VIP (Fila A-D)", preco: 120.00, disponivel: 20 }
+      { id: "l2", nome: "Área VIP Open Bar", preco: 220.00, disponivel: 45 }
     ]
   }
 ];
