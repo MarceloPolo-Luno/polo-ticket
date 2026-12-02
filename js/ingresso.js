@@ -20,7 +20,7 @@ async function carregarIngressos() {
     return;
   }
 
-  container.innerHTML = ingressos.map((ing, idx) => {
+  container.innerHTML = ingressos.map((ing) => {
     const isPendente = ing.status === "pendente";
     const isValido = ing.status === "valido";
 
@@ -34,6 +34,8 @@ async function carregarIngressos() {
       badgeText = "✅ Válido para Entrada";
     }
 
+    const qrImgUrl = "https://quickchart.io" + `/qr?text=${encodeURIComponent(ing.codigo)}&size=150&margin=1`;
+
     const ladoDireito = isPendente
       ? `
         <div class="ticket-qr-side">
@@ -45,7 +47,9 @@ async function carregarIngressos() {
       `
       : `
         <div class="ticket-qr-side">
-          <div class="qr-box" id="qr-canvas-${idx}" style="display:flex; align-items:center; justify-content:center; min-width:136px; min-height:136px;"></div>
+          <div class="qr-box">
+            <img src="${qrImgUrl}" alt="QR Code ${ing.codigo}" width="130" height="130" style="display:block;" />
+          </div>
           <div class="ticket-code">${ing.codigo}</div>
           <small style="color:#64748b; font-size:11px;">Escaneie na portaria</small>
         </div>
@@ -67,23 +71,6 @@ async function carregarIngressos() {
       </article>
     `;
   }).join("");
-
-  // Desenha o QR Code localmente dentro de cada cartão liberado
-  ingressos.forEach((ing, idx) => {
-    if (ing.status !== "pendente") {
-      const box = document.getElementById(`qr-canvas-${idx}`);
-      if (box && typeof QRCode !== "undefined") {
-        new QRCode(box, {
-          text: ing.codigo,
-          width: 130,
-          height: 130,
-          colorDark: "#090d16",
-          colorLight: "#ffffff",
-          correctLevel: QRCode.CorrectLevel.H
-        });
-      }
-    }
-  });
 }
 
 document.addEventListener("DOMContentLoaded", carregarIngressos);
