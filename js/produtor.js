@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", () => {
         cidade: document.getElementById("evCidade").value.trim(),
         estado: document.getElementById("evEstado").value,
         imagem: imgUrl || "https://unsplash.com",
+        produtor_wallet_id: document.getElementById("evWallet").value.trim() || null,
         taxa_plataforma: 8.00
       };
 

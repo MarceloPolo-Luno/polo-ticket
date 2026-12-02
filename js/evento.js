@@ -1,5 +1,6 @@
 let eventoAtual = null;
 let quantidades = {};
+let metodoPagamento = "PIX";
 const TAXA_PERCENTUAL = 0.08;
 
 function formatBRL(val) {
@@ -69,22 +70,82 @@ function renderDetalhes() {
   `).join("");
 }
 
+function iniciarMonitoramentoPagamento(paymentId, primeiroCodigo) {
+  const statusEl = document.getElementById("pixStatusText");
+  const intervalo = setInterval(async () => {
+    try {
+      const res = await fetch(
+        `${SUPABASE_URL}/rest/v1/ingressos?asaas_payment_id=eq.${encodeURIComponent(paymentId)}&select=status`,
+        { headers: supabaseApi.headers }
+      );
+      const lista = await res.json();
+
+      if (lista.length > 0 && lista[0].status === "valido") {
+        clearInterval(intervalo);
+        statusEl.style.color = "#15803d";
+        statusEl.textContent = "✅ Pagamento confirmado! Abrindo seu ingresso...";
+        setTimeout(() => {
+          window.location.href = `ingresso.html?code=${primeiroCodigo}`;
+        }, 1200);
+      }
+    } catch (err) {
+      console.error("Erro ao checar status Pix:", err);
+    }
+  }, 4000);
+}
+
+function selecionarMetodo(metodo) {
+  metodoPagamento = metodo;
+  const tabPix = document.getElementById("tabPix");
+  const tabCard = document.getElementById("tabCard");
+  const cardBox = document.getElementById("cardFieldsBox");
+  const btnBuy = document.getElementById("btnBuy");
+
+  if (metodo === "PIX") {
+    tabPix.className = "btn btn-primary btn-sm";
+    tabPix.style = "justify-content:center;";
+    tabCard.className = "btn btn-outline btn-sm";
+    tabCard.style = "color:#334155; border-color:#cbd5e1; justify-content:center;";
+    cardBox.style.display = "none";
+    btnBuy.textContent = "💠 Pagar com Pix Instantâneo";
+  } else {
+    tabCard.className = "btn btn-primary btn-sm";
+    tabCard.style = "justify-content:center;";
+    tabPix.className = "btn btn-outline btn-sm";
+    tabPix.style = "color:#334155; border-color:#cbd5e1; justify-content:center;";
+    cardBox.style.display = "block";
+    btnBuy.textContent = "💳 Finalizar Compra no Cartão";
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const params = new URLSearchParams(window.location.search);
   eventoAtual = await buscarEventoPorId(params.get("id"));
   renderDetalhes();
 
+  document.getElementById("tabPix").addEventListener("click", () => selecionarMetodo("PIX"));
+  document.getElementById("tabCard").addEventListener("click", () => selecionarMetodo("CARD"));
+
+  document.getElementById("btnCopyPix").addEventListener("click", () => {
+    const input = document.getElementById("pixCopyInput");
+    input.select();
+    navigator.clipboard.writeText(input.value);
+    document.getElementById("btnCopyPix").textContent = "Copiado!";
+  });
+
   document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = document.getElementById("btnBuy");
     btn.disabled = true;
-    btn.textContent = "Gerando QR Code...";
+    btn.textContent = metodoPagamento === "PIX" ? "Gerando cobrança Pix..." : "Processando cartão...";
 
     const comprador = document.getElementById("buyerName").value.trim();
     const email = document.getElementById("buyerEmail").value.trim();
     const cpf = document.getElementById("buyerCpf").value.trim();
 
     const novosIngressos = [];
+    let subtotal = 0;
+    let totalTaxa = 0;
     const isEventoBanco = !String(eventoAtual.id).startsWith("evt-");
 
     eventoAtual.lotes.forEach(lote => {
@@ -94,6 +155,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const totalItem = Number((valorIngresso + taxaItem).toFixed(2));
 
       for (let i = 0; i < qtd; i++) {
+        subtotal += valorIngresso;
+        totalTaxa += taxaItem;
         const codigo = "PT-" + Math.random().toString(36).substring(2, 8).toUpperCase();
         novosIngressos.push({
           codigo,
@@ -108,19 +171,80 @@ document.addEventListener("DOMContentLoaded", async () => {
           cpf,
           valor_ingresso: valorIngresso,
           taxa_plataforma: taxaItem,
-          valor_total: totalItem,
-          status: "valido"
+          valor_total: totalItem
         });
       }
     });
 
+    if (novosIngressos.length === 0) return;
+    const valorTotalPedido = Number((subtotal + totalTaxa).toFixed(2));
+
     try {
-      await supabaseApi.salvarIngressos(novosIngressos);
-      window.location.href = `ingresso.html?code=${novosIngressos[0].codigo}`;
+      if (metodoPagamento === "PIX") {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/criar-pix`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            comprador,
+            email,
+            cpf,
+            valor_total: valorTotalPedido,
+            valor_taxa: Number(totalTaxa.toFixed(2)),
+            produtor_wallet_id: eventoAtual.produtor_wallet_id || null,
+            ingressos: novosIngressos
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || "Falha ao gerar Pix.");
+
+        document.getElementById("pixQrImg").src = `data:image/png;base64,${data.qrCodeBase64}`;
+        document.getElementById("pixCopyInput").value = data.copiaECola;
+        document.getElementById("pixModal").classList.add("active");
+
+        iniciarMonitoramentoPagamento(data.paymentId, novosIngressos[0].codigo);
+      } else {
+        const res = await fetch(`${SUPABASE_URL}/functions/v1/criar-cartao`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          },
+          body: JSON.stringify({
+            comprador,
+            email,
+            cpf,
+            telefone: document.getElementById("buyerPhone").value.trim(),
+            cep: document.getElementById("buyerCep").value.trim(),
+            numeroEndereco: document.getElementById("buyerNum").value.trim(),
+            cartaoNome: document.getElementById("cardHolder").value.trim(),
+            cartaoNumero: document.getElementById("cardNumber").value.trim(),
+            cartaoMes: document.getElementById("cardMonth").value.trim(),
+            cartaoAno: document.getElementById("cardYear").value.trim(),
+            cartaoCvv: document.getElementById("cardCvv").value.trim(),
+            parcelas: document.getElementById("cardInstallments").value,
+            valor_total: valorTotalPedido,
+            valor_taxa: Number(totalTaxa.toFixed(2)),
+            produtor_wallet_id: eventoAtual.produtor_wallet_id || null,
+            ingressos: novosIngressos
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || data.error) throw new Error(data.error || "Cartão recusado.");
+
+        alert("✅ Pagamento no cartão aprovado! Seu ingresso já está liberado.");
+        window.location.href = `ingresso.html?code=${novosIngressos[0].codigo}`;
+      }
     } catch (err) {
-      alert("Erro ao salvar ingresso: " + err.message);
+      alert("Erro no pagamento: " + err.message);
       btn.disabled = false;
-      btn.textContent = "Gerar Ingresso com QR Code";
+      selecionarMetodo(metodoPagamento);
     }
   });
 });

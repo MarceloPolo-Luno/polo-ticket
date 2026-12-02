@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Painel do Produtor & Portaria — Polo Ticket</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
-  <script src="js/supabase.min.js"></script>
 </head>
 <body>
   <header class="navbar">
@@ -83,6 +82,11 @@
           <div class="form-field">
             <label for="evImagem">URL da Imagem de Capa (Opcional)</label>
             <input type="url" id="evImagem" placeholder="https://..." />
+          </div>
+
+          <div class="form-field">
+            <label for="evWallet">Wallet ID Asaas do Produtor (recebe 100% do ingresso no Split)</label>
+            <input type="text" id="evWallet" placeholder="Ex: 7f8a9b0c-1234-5678-90ab-cdef12345678 (Opcional)" />
           </div>
 
           <hr style="border:none; border-top:1px solid #e2e8f0; margin:18px 0;" />
