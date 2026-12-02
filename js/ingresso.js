@@ -1,19 +1,12 @@
-async function carregarIngressos() {
+function renderizarListaIngressos(ingressos, mensagemVazia) {
   const container = document.getElementById("ticketsList");
-  let ingressos = [];
 
-  try {
-    ingressos = await supabaseApi.listarIngressos();
-  } catch (err) {
-    console.error("Erro ao buscar ingressos:", err);
-  }
-
-  if (ingressos.length === 0) {
+  if (!ingressos || ingressos.length === 0) {
     container.innerHTML = `
-      <div class="box-card" style="text-align:center; padding:48px 24px;">
-        <div style="font-size:42px; margin-bottom:12px;">🎟️</div>
-        <h3 style="margin-bottom:8px;">Você ainda não possui ingressos</h3>
-        <p style="color:#64748b; font-size:14px; margin-bottom:22px;">Explore os shows e eventos disponíveis e garanta o seu lugar.</p>
+      <div class="box-card" style="text-align:center; padding:42px 24px;">
+        <div style="font-size:40px; margin-bottom:10px;">🎟️</div>
+        <h3 style="margin-bottom:8px;">${mensagemVazia}</h3>
+        <p style="color:#64748b; font-size:14px; margin-bottom:20px;">Confira o CPF digitado ou explore os próximos eventos disponíveis.</p>
         <a href="index.html" class="btn btn-primary btn-md">Explorar Eventos</a>
       </div>
     `;
@@ -73,4 +66,68 @@ async function carregarIngressos() {
   }).join("");
 }
 
-document.addEventListener("DOMContentLoaded", carregarIngressos);
+async function buscarPorCpf(cpfDigitado) {
+  const apenasNumeros = cpfDigitado.replace(/\D/g, "");
+  if (apenasNumeros.length < 11) {
+    alert("Digite os 11 números do seu CPF.");
+    return;
+  }
+
+  const formatado = apenasNumeros.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
+  localStorage.setItem("polo_ultimo_cpf", formatado);
+
+  const container = document.getElementById("ticketsList");
+  container.innerHTML = `<p style="text-align:center; color:#64748b; padding:24px;">Buscando seus ingressos...</p>`;
+
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/ingressos?or=(cpf.eq.${encodeURIComponent(apenasNumeros)},cpf.eq.${encodeURIComponent(formatado)})&select=*&order=comprado_em.desc`,
+      { headers: supabaseApi.headers }
+    );
+    if (!res.ok) throw new Error(await res.text());
+    const lista = await res.json();
+    renderizarListaIngressos(lista, "Nenhum ingresso encontrado para este CPF");
+  } catch (err) {
+    console.error(err);
+    renderizarListaIngressos([], "Erro ao buscar ingressos");
+  }
+}
+
+async function buscarPorCodigo(codigo) {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/ingressos?codigo=eq.${encodeURIComponent(codigo)}&select=*`,
+      { headers: supabaseApi.headers }
+    );
+    if (!res.ok) throw new Error(await res.text());
+    const lista = await res.json();
+    if (lista.length > 0 && lista[0].cpf) {
+      document.getElementById("searchCpfInput").value = lista[0].cpf;
+      await buscarPorCpf(lista[0].cpf);
+    } else {
+      renderizarListaIngressos(lista, "Ingresso não encontrado");
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const codeUrl = params.get("code");
+  const cpfSalvo = localStorage.getItem("polo_ultimo_cpf");
+
+  if (codeUrl) {
+    buscarPorCodigo(codeUrl);
+  } else if (cpfSalvo) {
+    document.getElementById("searchCpfInput").value = cpfSalvo;
+    buscarPorCpf(cpfSalvo);
+  } else {
+    renderizarListaIngressos([], "Informe seu CPF acima para visualizar seus ingressos");
+  }
+
+  document.getElementById("searchTicketForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    buscarPorCpf(document.getElementById("searchCpfInput").value);
+  });
+});

@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
+  <script src="https://unpkg.com"></script>
 </head>
 <body>
   <header class="navbar">
@@ -16,7 +17,7 @@
       <nav class="nav-links">
         <a href="index.html">Explorar Eventos</a>
         <a href="ingresso.html">Meus Ingressos</a>
-        <a href="produtor.html" class="btn btn-outline btn-sm">Criar Evento</a>
+        <button type="button" id="btnLogout" class="btn btn-outline btn-sm" style="display:none;">Sair</button>
       </nav>
     </div>
   </header>
@@ -26,11 +27,31 @@
       <div class="container">
         <span class="hero-tag">🎛️ Gestão de Eventos & Bilheteria</span>
         <h1 style="font-size: 32px;">Painel do Produtor</h1>
-        <p>Publique novos eventos na vitrine e valide os ingressos na portaria em tempo real.</p>
+        <p>Acesso restrito para organizadores publicarem eventos e validarem ingressos na portaria.</p>
       </div>
     </section>
 
-    <section class="container producer-grid">
+    <!-- Tela de Login do Produtor -->
+    <section id="loginSection" class="container" style="max-width: 440px; margin: 40px auto;">
+      <div class="box-card">
+        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">🔐 Acesso Restrito</h2>
+        <p style="font-size: 13.5px; color: #64748b; margin-bottom: 18px;">Entre com seu e-mail e senha de organizador autorizado.</p>
+        <form id="loginForm">
+          <div class="form-field">
+            <label for="loginEmail">E-mail do Produtor</label>
+            <input type="email" id="loginEmail" placeholder="organizador@poloticket.com.br" required />
+          </div>
+          <div class="form-field">
+            <label for="loginPass">Senha</label>
+            <input type="password" id="loginPass" placeholder="••••••••" required />
+          </div>
+          <button type="submit" id="btnLogin" class="btn btn-primary btn-lg">Entrar no Painel</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Conteúdo do Painel (liberado após login) -->
+    <section id="dashboardSection" class="container producer-grid" style="display:none;">
       <!-- Formulário de Novo Evento -->
       <div class="box-card">
         <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 18px;">➕ Publicar Novo Evento</h2>
@@ -115,16 +136,23 @@
         </form>
       </div>
 
-      <!-- Validador de Portaria (Check-in) -->
+      <!-- Validador de Portaria (Câmera + Código Manual) -->
       <div class="box-card">
-        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">📲 Check-in / Portaria</h2>
-        <p style="font-size: 13.5px; color: #64748b; margin-bottom: 18px;">
-          Digite o código do ingresso (ex: <strong>PT-XXXXXX</strong>) para validar a entrada e evitar duplicidade.
+        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">📷 Check-in / Portaria</h2>
+        <p style="font-size: 13.5px; color: #64748b; margin-bottom: 16px;">
+          Use a câmera do celular para ler o QR Code do cliente ou digite o código manualmente.
         </p>
+
+        <div style="margin-bottom: 16px;">
+          <button type="button" id="btnToggleCamera" class="btn btn-primary btn-md" style="width:100%; justify-content:center;">
+            📷 Abrir Câmera para Ler QR Code
+          </button>
+          <div id="qrReaderBox" style="display:none; margin-top:12px; border-radius:14px; overflow:hidden; border:2px solid var(--primary);"></div>
+        </div>
 
         <form id="checkinForm">
           <div class="form-field">
-            <label for="ticketCodeInput">Código do Ingresso</label>
+            <label for="ticketCodeInput">Ou digite o código do ingresso</label>
             <input type="text" id="ticketCodeInput" placeholder="PT-XXXXXX" style="text-transform: uppercase; font-family: monospace; font-size: 16px;" required />
           </div>
           <button type="submit" class="btn btn-success btn-lg">Validar Entrada</button>
@@ -142,7 +170,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js?v=5"></script>
-  <script src="js/produtor.js?v=5"></script>
+  <script src="js/config.js?v=7"></script>
+  <script src="js/produtor.js?v=7"></script>
 </body>
 </html>
