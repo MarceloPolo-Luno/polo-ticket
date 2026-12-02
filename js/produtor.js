@@ -2,7 +2,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const fileInput = document.getElementById("evImagemFile");
   const previewImg = document.getElementById("evPreview");
 
-  // Mostra a prévia da foto assim que o produtor escolhe
   fileInput.addEventListener("change", () => {
     const file = fileInput.files[0];
     if (file) {
