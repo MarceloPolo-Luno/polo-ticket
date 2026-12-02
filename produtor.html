@@ -13,7 +13,9 @@
 <body>
   <header class="navbar">
     <div class="container nav-content">
-      <a href="index.html" class="logo"><img src="logo.jpg" alt="Polo Ticket" style="height: 56px; width: 56px; object-fit: cover; border-radius: 50%; vertical-align: middle; display: block;" /></a>
+      <a href="index.html" class="logo">
+        <img src="logo.jpg" alt="Polo Ticket" style="height: 52px; width: 52px; object-fit: cover; border-radius: 50%; display: block;" />
+      </a>
       <nav class="nav-links">
         <a href="index.html">Explorar Eventos</a>
         <a href="ingresso.html">Meus Ingressos</a>
@@ -27,32 +29,41 @@
       <div class="container">
         <span class="hero-tag">🎛️ Gestão de Eventos & Bilheteria</span>
         <h1 style="font-size: 32px;">Painel do Produtor</h1>
-        <p>Acesso restrito para organizadores publicarem eventos e validarem ingressos na portaria.</p>
+        <p>Entre na sua conta ou cadastre-se para publicar eventos e validar ingressos na portaria.</p>
       </div>
     </section>
 
-    <!-- Tela de Login do Produtor -->
+    <!-- Tela de Login e Cadastro -->
     <section id="loginSection" class="container" style="max-width: 440px; margin: 40px auto;">
       <div class="box-card">
-        <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">🔐 Acesso Restrito</h2>
-        <p style="font-size: 13.5px; color: #64748b; margin-bottom: 18px;">Entre com seu e-mail e senha de organizador autorizado.</p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px;">
+          <button type="button" id="tabLoginMode" class="btn btn-primary btn-sm" style="justify-content:center;">🔑 Entrar</button>
+          <button type="button" id="tabSignupMode" class="btn btn-outline btn-sm" style="color:#334155; border-color:#cbd5e1; justify-content:center;">➕ Criar Conta</button>
+        </div>
+
+        <h2 id="authTitle" style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">Entrar no Painel</h2>
+        <p id="authSubtitle" style="font-size: 13.5px; color: #64748b; margin-bottom: 18px;">Use seu e-mail e senha de organizador.</p>
+
         <form id="loginForm">
-          <div class="form-field">
-            <label for="loginEmail">E-mail do Produtor</label>
-            <input type="email" id="loginEmail" placeholder="organizador@poloticket.com.br" required />
+          <div class="form-field" id="fieldOrgName" style="display:none;">
+            <label for="signupName">Nome do Organizador / Produtora</label>
+            <input type="text" id="signupName" placeholder="Ex: Polo Eventos" />
           </div>
           <div class="form-field">
-            <label for="loginPass">Senha</label>
-            <input type="password" id="loginPass" placeholder="••••••••" required />
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" placeholder="organizador@email.com" required />
+          </div>
+          <div class="form-field">
+            <label for="loginPass">Senha (mínimo 6 caracteres)</label>
+            <input type="password" id="loginPass" placeholder="••••••••" minlength="6" required />
           </div>
           <button type="submit" id="btnLogin" class="btn btn-primary btn-lg">Entrar no Painel</button>
         </form>
       </div>
     </section>
 
-    <!-- Conteúdo do Painel (liberado após login) -->
+    <!-- Painel Liberado -->
     <section id="dashboardSection" class="container producer-grid" style="display:none;">
-      <!-- Formulário de Novo Evento -->
       <div class="box-card">
         <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 18px;">➕ Publicar Novo Evento</h2>
         <form id="createEventForm">
@@ -61,20 +72,25 @@
             <input type="text" id="evTitulo" placeholder="Ex: Luau Sunset Itapoá 2026" required />
           </div>
 
+          <div class="form-field">
+            <label for="evCategoria">Categoria</label>
+            <select id="evCategoria" required>
+              <option value="Shows">🎤 Shows</option>
+              <option value="Festivais">🎪 Festivais</option>
+              <option value="Eletrônica">🎧 Eletrônica</option>
+              <option value="Teatro & Stand-up">🎭 Teatro & Stand-up</option>
+              <option value="Esportes">⚽ Esportes</option>
+            </select>
+          </div>
+
           <div class="form-row-2">
             <div class="form-field">
-              <label for="evCategoria">Categoria</label>
-              <select id="evCategoria" required>
-                <option value="Shows">🎤 Shows</option>
-                <option value="Festivais">🎪 Festivais</option>
-                <option value="Eletrônica">🎧 Eletrônica</option>
-                <option value="Teatro & Stand-up">🎭 Teatro & Stand-up</option>
-                <option value="Esportes">⚽ Esportes</option>
-              </select>
+              <label for="evDataCalendario">Data do Evento</label>
+              <input type="date" id="evDataCalendario" required />
             </div>
             <div class="form-field">
-              <label for="evData">Data e Horário</label>
-              <input type="text" id="evData" placeholder="Ex: SÁB, 12 DEZ • 21:00" required />
+              <label for="evHoraRelogio">Horário de Início</label>
+              <input type="time" id="evHoraRelogio" required />
             </div>
           </div>
 
@@ -136,7 +152,6 @@
         </form>
       </div>
 
-      <!-- Validador de Portaria (Câmera + Código Manual) -->
       <div class="box-card">
         <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">📷 Check-in / Portaria</h2>
         <p style="font-size: 13.5px; color: #64748b; margin-bottom: 16px;">
@@ -170,8 +185,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js?v=7"></script>
-  <script src="js/produtor.js?v=7"></script>
+  <script src="js/config.js"></script>
+  <script src="js/produtor.js"></script>
 </body>
 </html>
-
