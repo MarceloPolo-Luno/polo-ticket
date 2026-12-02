@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
   <link href="https://googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
-  <script src="js/supabase.min.js"></script>
   <script src="https://cloudflare.com"></script>
 </head>
 <body>
@@ -28,11 +27,11 @@
       <div class="container">
         <span class="hero-tag">📱 Carteira Digital</span>
         <h1 style="font-size: 32px;">Meus Ingressos</h1>
-        <p>Apresente o QR Code abaixo na entrada do evento para fazer o check-in.</p>
+        <p>Apresente o QR Code abaixo na entrada do evento. Cada código permite apenas 1 validação.</p>
       </div>
     </section>
 
-    <div class="tickets-wrapper" id="ticketsList"></div>
+    <section class="container tickets-wrapper" id="ticketsList"></section>
   </main>
 
   <footer class="footer">
@@ -42,7 +41,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js"></script>
-  <script src="js/ingresso.js"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/ingresso.js?v=6"></script>
 </body>
 </html>
