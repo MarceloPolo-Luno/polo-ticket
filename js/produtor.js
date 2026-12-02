@@ -1,12 +1,32 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const fileInput = document.getElementById("evImagemFile");
+  const previewImg = document.getElementById("evPreview");
+
+  // Mostra a prévia da foto assim que o produtor escolhe
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (file) {
+      previewImg.src = URL.createObjectURL(file);
+      previewImg.style.display = "block";
+    } else {
+      previewImg.style.display = "none";
+    }
+  });
+
   document.getElementById("createEventForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector("button[type='submit']");
     btn.disabled = true;
-    btn.textContent = "Publicando na nuvem...";
+    btn.textContent = "Enviando foto e publicando...";
 
     try {
-      const imgUrl = document.getElementById("evImagem").value.trim();
+      let imgUrl = "https://unsplash.com";
+      const file = fileInput.files[0];
+
+      if (file) {
+        imgUrl = await supabaseApi.uploadImagem(file);
+      }
+
       const novoEvento = {
         titulo: document.getElementById("evTitulo").value.trim(),
         categoria: document.getElementById("evCategoria").value,
@@ -14,7 +34,7 @@ document.addEventListener("DOMContentLoaded", () => {
         local: document.getElementById("evLocal").value.trim(),
         cidade: document.getElementById("evCidade").value.trim(),
         estado: document.getElementById("evEstado").value,
-        imagem: imgUrl || "https://unsplash.com",
+        imagem: imgUrl,
         produtor_wallet_id: document.getElementById("evWallet").value.trim() || null,
         taxa_plataforma: 8.00
       };
@@ -26,10 +46,10 @@ document.addEventListener("DOMContentLoaded", () => {
       };
 
       await supabaseApi.criarEventoComLote(novoEvento, loteInfo);
-      alert("✅ Evento publicado na nuvem (Supabase) com sucesso!");
+      alert("✅ Evento publicado na nuvem com sua foto!");
       window.location.href = "index.html";
     } catch (err) {
-      alert("Erro ao salvar no Supabase: " + err.message);
+      alert("Erro ao publicar evento: " + err.message);
       btn.disabled = false;
       btn.textContent = "🚀 Publicar Evento Agora";
     }

@@ -8,6 +8,24 @@ const supabaseApi = {
     "Prefer": "return=representation"
   },
 
+  async uploadImagem(arquivo) {
+    const extensao = arquivo.name.split(".").pop() || "jpg";
+    const nomeArquivo = `${Date.now()}-${Math.random().toString(36).substring(2, 8)}.${extensao}`;
+
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/eventos/${nomeArquivo}`, {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": arquivo.type || "image/jpeg"
+      },
+      body: arquivo
+    });
+
+    if (!res.ok) throw new Error("Falha no envio da foto: " + (await res.text()));
+    return `${SUPABASE_URL}/storage/v1/object/public/eventos/${nomeArquivo}`;
+  },
+
   async listarEventos() {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/eventos?select=*,lotes(*)&order=created_at.desc`, {
       headers: this.headers
